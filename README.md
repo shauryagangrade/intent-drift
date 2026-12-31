@@ -48,6 +48,27 @@ print(report.recommendation)
 
 `evaluate()` accepts a plain dict or an `AlignmentContext` dataclass. Use `intent_alignment.report.render_report(report)` to render the full text report (evidence, risk, and per-provider breakdown).
 
+## Command line
+
+Save the context from the example as JSON with three object fields,
+`original_goal`, `current_plan` and `execution_context`. The CLI accepts a UTF-8
+file or reads standard input when the path is omitted or given as `-`.
+
+```sh
+intent-drift context.json
+intent-drift context.json --json
+python -m intent_alignment --max-status Minor_Drift < context.json
+```
+
+The default output is the text report. Use `--json` for all report fields.
+Both modes print the report even when a CI threshold fails.
+
+`--max-status` accepts `Fully_Aligned`, `Minor_Drift`, `Moderate_Drift`,
+`Major_Drift` and `Critical_Drift` in increasing order of drift. The exit code
+is 1 only when the result is worse than the requested limit. A successful
+evaluation without a limit returns 0. Invalid arguments or input return 2
+with a diagnostic on stderr.
+
 ## How It Works
 
 The engine runs the context through pluggable **evidence providers** - goal alignment, constraints, scope, architecture, execution, file graph, dependencies, requirement coverage, and problematic findings. Each emits weighted evidence that is aggregated into an overall alignment score, confidence, status, and recommendation. No external NLP dependencies: matching is transparent token/alias-based, so every score is traceable to specific input text.
